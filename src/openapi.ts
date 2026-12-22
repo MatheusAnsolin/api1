@@ -5,14 +5,12 @@
  * Roda sobre o build (dist/), porque o Nest precisa dos metadados de decorators.
  * Não conecta ao banco: o Prisma só abre conexão na primeira consulta.
  */
+import './openapi-env.js';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import { buildOpenApi } from './app.setup.js';
-
-process.env.DATABASE_URL ??= 'postgresql://openapi:openapi@localhost:1/openapi';
-process.env.LOG_LEVEL = 'silent';
 
 const destino = resolve(import.meta.dirname, '..', 'openapi.json');
 const app = await NestFactory.create(AppModule, { logger: false });
