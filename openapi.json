@@ -220,6 +220,86 @@
           "pedidos"
         ]
       }
+    },
+    "/admin/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsuarioDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou credenciais inválidas"
+          },
+          "429": {
+            "description": "Muitas tentativas; aguarde um minuto"
+          }
+        },
+        "summary": "Login da loja (RN-40). Limite: 5 tentativas por minuto por IP.",
+        "tags": [
+          "loja (admin)"
+        ]
+      }
+    },
+    "/admin/logout": {
+      "post": {
+        "operationId": "AuthController_logout",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão ou credenciais inválidas"
+          }
+        },
+        "tags": [
+          "loja (admin)"
+        ]
+      }
+    },
+    "/admin/me": {
+      "get": {
+        "operationId": "AuthController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsuarioDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou credenciais inválidas"
+          }
+        },
+        "summary": "Usuário da sessão atual (o painel usa para saber se está logado).",
+        "tags": [
+          "loja (admin)"
+        ]
+      }
     }
   },
   "info": {
@@ -998,6 +1078,39 @@
           "status",
           "em",
           "motivo"
+        ]
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 120,
+            "format": "email"
+          },
+          "senha": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "email",
+          "senha"
+        ]
+      },
+      "UsuarioDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "nome"
         ]
       }
     }

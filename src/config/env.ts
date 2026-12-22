@@ -8,6 +8,8 @@ export interface Env {
   DATABASE_URL: string;
   CORS_ORIGIN: string;
   LOG_LEVEL: string;
+  /** Segredo do JWT da sessão da loja (CA-30). Obrigatório e ≥ 32 caracteres em produção. */
+  JWT_SECRET: string;
 }
 
 export function validateEnv(raw: Record<string, unknown>): Env {
@@ -34,7 +36,20 @@ export function validateEnv(raw: Record<string, unknown>): Env {
     DATABASE_URL: str('DATABASE_URL'),
     CORS_ORIGIN: str('CORS_ORIGIN', 'http://localhost:5173'),
     LOG_LEVEL: str('LOG_LEVEL', nodeEnv === 'test' ? 'silent' : 'info'),
+    JWT_SECRET: str(
+      'JWT_SECRET',
+      nodeEnv === 'production'
+        ? undefined
+        : 'dev-somente-local-nao-usar-em-producao-0000',
+    ),
   };
+  if (
+    nodeEnv === 'production' &&
+    env.JWT_SECRET &&
+    env.JWT_SECRET.length < 32
+  ) {
+    errors.push('JWT_SECRET deve ter pelo menos 32 caracteres');
+  }
 
   if (errors.length > 0) {
     throw new Error(`Configuração inválida:\n- ${errors.join('\n- ')}`);
