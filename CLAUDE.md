@@ -28,4 +28,5 @@ Toda a documentação de produto vive no repositório irmão **`../rei/docs/`** 
 - Validação de entrada com DTOs `class-validator` (ValidationPipe global com whitelist). Erros de regra de negócio → 422 com mensagem em pt-BR; transição inválida → 409.
 - Unitários ao lado do código (`*.spec.ts`); e2e em `test/` (`*.e2e-spec.ts`).
 - LGPD: nunca logar corpo de requisição, telefone ou endereço.
+- Branch de trabalho: `master` (padrão deste repo; o `rei` usa `main`).
 - Commits: Conventional Commits referenciando o CA, ex.: `feat(pedidos): recalcula total no servidor [CA-12]`.
