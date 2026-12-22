@@ -20,8 +20,9 @@ export function setupApp(app: INestApplication): void {
   });
   app.useGlobalPipes(
     new ValidationPipe({
+      // Campos desconhecidos são descartados (não rejeitados): um preço ou total enviado
+      // pelo navegador é simplesmente ignorado (RN-10).
       whitelist: true,
-      forbidNonWhitelisted: true,
       transform: true,
     }),
   );

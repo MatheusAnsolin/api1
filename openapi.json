@@ -144,6 +144,82 @@
           "entrega"
         ]
       }
+    },
+    "/pedidos": {
+      "post": {
+        "operationId": "PedidosController_criar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CriarPedidoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PedidoCriadoDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Regra de negócio violada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroRegraDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cria o pedido. Preços e totais são sempre recalculados no servidor (RN-10).",
+        "tags": [
+          "pedidos"
+        ]
+      }
+    },
+    "/acompanhar/{token}": {
+      "get": {
+        "operationId": "PedidosController_acompanhar",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcompanhamentoDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Token inexistente"
+          }
+        },
+        "summary": "Acompanhamento do pedido pelo link do cliente (RN-22).",
+        "tags": [
+          "pedidos"
+        ]
+      }
     }
   },
   "info": {
@@ -330,16 +406,98 @@
       "AcompanhamentoDto": {
         "type": "object",
         "properties": {
-          "id": {
+          "status": {
+            "enum": [
+              "AGUARDANDO_PAGAMENTO",
+              "RECEBIDO",
+              "ACEITO",
+              "EM_PREPARO",
+              "SAIU_PARA_ENTREGA",
+              "PRONTO_PARA_RETIRADA",
+              "CONCLUIDO",
+              "EXPIRADO",
+              "RECUSADO",
+              "CANCELADO"
+            ],
+            "type": "string"
+          },
+          "modalidade": {
+            "enum": [
+              "ENTREGA",
+              "RETIRADA"
+            ],
+            "type": "string"
+          },
+          "formaPagamento": {
+            "enum": [
+              "PIX_AGORA",
+              "PIX_NO_RECEBIMENTO",
+              "CARTAO_NO_RECEBIMENTO",
+              "DINHEIRO_NO_RECEBIMENTO"
+            ],
+            "type": "string"
+          },
+          "trocoParaCentavos": {
+            "type": "number",
+            "nullable": true
+          },
+          "pixPayload": {
+            "type": "string",
+            "nullable": true,
+            "description": "Só enquanto aguarda o pagamento."
+          },
+          "pagamentoExpiraEm": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "criadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "codigo": {
+            "type": "string"
+          },
+          "itens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemAcompanhamentoDto"
+            }
+          },
+          "subtotalCentavos": {
             "type": "number"
           },
-          "nome": {
-            "type": "string"
+          "descontoCentavos": {
+            "type": "number"
+          },
+          "taxaEntregaCentavos": {
+            "type": "number"
+          },
+          "totalCentavos": {
+            "type": "number"
+          },
+          "historico": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventoStatusDto"
+            }
           }
         },
         "required": [
-          "id",
-          "nome"
+          "status",
+          "modalidade",
+          "formaPagamento",
+          "trocoParaCentavos",
+          "pixPayload",
+          "pagamentoExpiraEm",
+          "criadoEm",
+          "codigo",
+          "itens",
+          "subtotalCentavos",
+          "descontoCentavos",
+          "taxaEntregaCentavos",
+          "totalCentavos",
+          "historico"
         ]
       },
       "RegrasMontagemDto": {
@@ -488,6 +646,358 @@
           "id",
           "nome",
           "taxaCentavos"
+        ]
+      },
+      "ClienteDto": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "telefone": {
+            "type": "string",
+            "description": "WhatsApp com DDD, com ou sem máscara.",
+            "maxLength": 30
+          }
+        },
+        "required": [
+          "nome",
+          "telefone"
+        ]
+      },
+      "EnderecoEntradaDto": {
+        "type": "object",
+        "properties": {
+          "cep": {
+            "type": "string",
+            "maxLength": 9
+          },
+          "rua": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "numero": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "complemento": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "referencia": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "bairroId": {
+            "type": "number",
+            "description": "Bairro atendido (de `GET /cep/:cep` ou escolhido em `GET /bairros`)."
+          }
+        },
+        "required": [
+          "cep",
+          "rua",
+          "numero",
+          "bairroId"
+        ]
+      },
+      "AdicionalEscolhidoDto": {
+        "type": "object",
+        "properties": {
+          "adicionalId": {
+            "type": "number"
+          },
+          "quantidade": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "required": [
+          "adicionalId",
+          "quantidade"
+        ]
+      },
+      "ItemPedidoEntradaDto": {
+        "type": "object",
+        "properties": {
+          "produtoId": {
+            "type": "number"
+          },
+          "quantidade": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "adicionais": {
+            "description": "Caldas, extras e acompanhamentos; o servidor classifica pelo cardápio.",
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdicionalEscolhidoDto"
+            }
+          },
+          "observacao": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "produtoId",
+          "quantidade",
+          "adicionais"
+        ]
+      },
+      "CriarPedidoDto": {
+        "type": "object",
+        "properties": {
+          "modalidade": {
+            "enum": [
+              "ENTREGA",
+              "RETIRADA"
+            ],
+            "type": "string"
+          },
+          "formaPagamento": {
+            "enum": [
+              "PIX_AGORA",
+              "PIX_NO_RECEBIMENTO",
+              "CARTAO_NO_RECEBIMENTO",
+              "DINHEIRO_NO_RECEBIMENTO"
+            ],
+            "type": "string"
+          },
+          "trocoParaCentavos": {
+            "type": "number",
+            "description": "Só para dinheiro: valor da nota para troco (RN-35).",
+            "minimum": 1
+          },
+          "cliente": {
+            "$ref": "#/components/schemas/ClienteDto"
+          },
+          "endereco": {
+            "description": "Obrigatório na entrega.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EnderecoEntradaDto"
+              }
+            ]
+          },
+          "itens": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemPedidoEntradaDto"
+            }
+          }
+        },
+        "required": [
+          "modalidade",
+          "formaPagamento",
+          "cliente",
+          "itens"
+        ]
+      },
+      "PedidoCriadoDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "enum": [
+              "AGUARDANDO_PAGAMENTO",
+              "RECEBIDO",
+              "ACEITO",
+              "EM_PREPARO",
+              "SAIU_PARA_ENTREGA",
+              "PRONTO_PARA_RETIRADA",
+              "CONCLUIDO",
+              "EXPIRADO",
+              "RECUSADO",
+              "CANCELADO"
+            ],
+            "type": "string"
+          },
+          "pixPayload": {
+            "type": "string",
+            "nullable": true,
+            "description": "\"Pix copia e cola\" (BR Code), só com Pix agora."
+          },
+          "pagamentoExpiraEm": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "codigo": {
+            "type": "string",
+            "description": "Código curto para falar com a loja, ex.: RA-4821."
+          },
+          "token": {
+            "type": "string",
+            "description": "Token do link de acompanhamento (`/acompanhar/:token`)."
+          },
+          "subtotalCentavos": {
+            "type": "number"
+          },
+          "descontoCentavos": {
+            "type": "number"
+          },
+          "taxaEntregaCentavos": {
+            "type": "number"
+          },
+          "totalCentavos": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "status",
+          "pixPayload",
+          "pagamentoExpiraEm",
+          "codigo",
+          "token",
+          "subtotalCentavos",
+          "descontoCentavos",
+          "taxaEntregaCentavos",
+          "totalCentavos"
+        ]
+      },
+      "ErroCampoDto": {
+        "type": "object",
+        "properties": {
+          "campo": {
+            "type": "string",
+            "description": "Caminho do campo, ex.: `cliente.telefone`, `itens[0].adicionais`."
+          },
+          "mensagem": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "campo",
+          "mensagem"
+        ]
+      },
+      "ErroRegraDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number"
+          },
+          "error": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string",
+            "description": "Primeira mensagem, pronta para exibir."
+          },
+          "erros": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ErroCampoDto"
+            }
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message",
+          "erros"
+        ]
+      },
+      "AdicionalAcompanhamentoDto": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "enum": [
+              "CALDA",
+              "EXTRA",
+              "ACOMPANHAMENTO"
+            ],
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "quantidade": {
+            "type": "number"
+          },
+          "precoCentavos": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "tipo",
+          "nome",
+          "quantidade",
+          "precoCentavos"
+        ]
+      },
+      "ItemAcompanhamentoDto": {
+        "type": "object",
+        "properties": {
+          "observacao": {
+            "type": "string",
+            "nullable": true
+          },
+          "produtoNome": {
+            "type": "string"
+          },
+          "quantidade": {
+            "type": "number"
+          },
+          "precoUnitarioCentavos": {
+            "type": "number"
+          },
+          "subtotalCentavos": {
+            "type": "number"
+          },
+          "adicionais": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdicionalAcompanhamentoDto"
+            }
+          }
+        },
+        "required": [
+          "observacao",
+          "produtoNome",
+          "quantidade",
+          "precoUnitarioCentavos",
+          "subtotalCentavos",
+          "adicionais"
+        ]
+      },
+      "EventoStatusDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "enum": [
+              "AGUARDANDO_PAGAMENTO",
+              "RECEBIDO",
+              "ACEITO",
+              "EM_PREPARO",
+              "SAIU_PARA_ENTREGA",
+              "PRONTO_PARA_RETIRADA",
+              "CONCLUIDO",
+              "EXPIRADO",
+              "RECUSADO",
+              "CANCELADO"
+            ],
+            "type": "string"
+          },
+          "em": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "motivo": {
+            "type": "string",
+            "nullable": true,
+            "description": "Motivo de recusa ou cancelamento."
+          }
+        },
+        "required": [
+          "status",
+          "em",
+          "motivo"
         ]
       }
     }
