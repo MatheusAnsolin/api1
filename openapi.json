@@ -44,6 +44,50 @@
           "health"
         ]
       }
+    },
+    "/loja/status": {
+      "get": {
+        "operationId": "LojaController_status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LojaStatusDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Loja aberta ou fechada agora e o próximo horário de abertura (RN-15).",
+        "tags": [
+          "loja"
+        ]
+      }
+    },
+    "/cardapio": {
+      "get": {
+        "operationId": "CardapioController_publico",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardapioDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cardápio público com as regras de montagem vigentes.",
+        "tags": [
+          "cardápio"
+        ]
+      }
     }
   },
   "info": {
@@ -91,6 +135,214 @@
         "required": [
           "status",
           "db"
+        ]
+      },
+      "LojaStatusDto": {
+        "type": "object",
+        "properties": {
+          "motivo": {
+            "nullable": true,
+            "enum": [
+              "FORA_DO_HORARIO",
+              "FECHADA_MANUALMENTE",
+              "SEM_HORARIOS"
+            ],
+            "type": "string"
+          },
+          "proximaAbertura": {
+            "type": "string",
+            "nullable": true,
+            "description": "Próxima abertura (ISO 8601), quando fechada por horário.",
+            "format": "date-time"
+          },
+          "fechaEm": {
+            "type": "string",
+            "nullable": true,
+            "description": "Fim da faixa atual (ISO 8601), quando aberta.",
+            "format": "date-time"
+          },
+          "nomeLoja": {
+            "type": "string"
+          },
+          "aberta": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "motivo",
+          "proximaAbertura",
+          "fechaEm",
+          "nomeLoja",
+          "aberta"
+        ]
+      },
+      "ProdutoCardapioDto": {
+        "type": "object",
+        "properties": {
+          "descricao": {
+            "type": "string",
+            "nullable": true
+          },
+          "imagemUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "id": {
+            "type": "number"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "precoCentavos": {
+            "type": "number"
+          },
+          "limiteAcompanhamentos": {
+            "type": "number",
+            "description": "Máximo de acompanhamentos (extras só contam se `regras.extrasContamNoLimite`)."
+          }
+        },
+        "required": [
+          "descricao",
+          "imagemUrl",
+          "id",
+          "nome",
+          "precoCentavos",
+          "limiteAcompanhamentos"
+        ]
+      },
+      "CategoriaCardapioDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "produtos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProdutoCardapioDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "produtos"
+        ]
+      },
+      "CaldaDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "nome": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome"
+        ]
+      },
+      "ExtraDto": {
+        "type": "object",
+        "properties": {
+          "imagemUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "id": {
+            "type": "number"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "precoCentavos": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "imagemUrl",
+          "id",
+          "nome",
+          "precoCentavos"
+        ]
+      },
+      "AcompanhamentoDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "nome": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome"
+        ]
+      },
+      "RegrasMontagemDto": {
+        "type": "object",
+        "properties": {
+          "extrasContamNoLimite": {
+            "type": "boolean"
+          },
+          "maxRepeticaoPorAdicional": {
+            "type": "number"
+          },
+          "maxExtrasPorItem": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "extrasContamNoLimite",
+          "maxRepeticaoPorAdicional",
+          "maxExtrasPorItem"
+        ]
+      },
+      "CardapioDto": {
+        "type": "object",
+        "properties": {
+          "categorias": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoriaCardapioDto"
+            }
+          },
+          "caldas": {
+            "description": "Ordem de exibição na montagem: calda → extras → acompanhamentos (RN-17).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaldaDto"
+            }
+          },
+          "extras": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExtraDto"
+            }
+          },
+          "acompanhamentos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AcompanhamentoDto"
+            }
+          },
+          "regras": {
+            "$ref": "#/components/schemas/RegrasMontagemDto"
+          }
+        },
+        "required": [
+          "categorias",
+          "caldas",
+          "extras",
+          "acompanhamentos",
+          "regras"
         ]
       }
     }

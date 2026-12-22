@@ -1,30 +1,26 @@
 import request from 'supertest';
-import type { App } from 'supertest/types.js';
-import type { INestApplication } from '@nestjs/common';
-import { createTestApp } from './utils/test-app.js';
+import { createTestApp, type TestApp } from './utils/test-app.js';
 
-describe('Health (e2e)', () => {
-  let app: INestApplication<App>;
+describe('Health (e2e) [CA-04]', () => {
+  let t: TestApp;
 
   beforeAll(async () => {
-    app = await createTestApp();
+    t = await createTestApp();
   });
 
   afterAll(async () => {
-    await app.close();
+    await t.app.close();
   });
 
   it('GET /health responde sem consultar o banco', async () => {
-    const res = await request(app.getHttpServer()).get('/health').expect(200);
+    const res = await request(t.http).get('/health').expect(200);
     expect(res.body).toEqual({ status: 'ok' });
     expect(res.headers['x-request-id']).toBeTruthy();
     expect(res.headers['x-powered-by']).toBeUndefined();
   });
 
   it('GET /health/ready confirma o banco', async () => {
-    const res = await request(app.getHttpServer())
-      .get('/health/ready')
-      .expect(200);
+    const res = await request(t.http).get('/health/ready').expect(200);
     expect(res.body).toEqual({ status: 'ok', db: 'ok' });
   });
 });
