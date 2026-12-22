@@ -1,0 +1,13 @@
+// Schema da API do Rei do Açaí. Regras de negócio: rei/docs/produto/regras-de-negocio.md
+// Valores monetários sempre em centavos (Int).
+
+generator client {
+  provider               = "prisma-client"
+  output                 = "../src/generated/prisma"
+  moduleFormat           = "esm"
+  importFileExtension    = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}

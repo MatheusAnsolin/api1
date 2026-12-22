@@ -1,0 +1,46 @@
+# Ambiente local da API.
+#   npm run db:up                      -> só o Postgres (desenvolvimento e testes)
+#   docker compose --profile full up   -> Postgres + API em container (usado pelo e2e do web)
+name: rei-api
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: rei
+      POSTGRES_PASSWORD: rei
+      POSTGRES_DB: rei
+    ports:
+      - "5433:5432" # 5433 no host para não colidir com outro Postgres local
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rei -d rei"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    profiles: ["full"]
+    build: .
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://rei:rei@db:5432/rei
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
+      LOG_LEVEL: info
+      SEED_ON_START: ${SEED_ON_START:-true}
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+volumes:
+  db-data:
