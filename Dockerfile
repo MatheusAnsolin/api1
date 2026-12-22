@@ -1,7 +1,10 @@
 # syntax=docker/dockerfile:1
 FROM node:24-slim AS base
 WORKDIR /app
-ENV NPM_CONFIG_UPDATE_NOTIFIER=false
+ENV NPM_CONFIG_UPDATE_NOTIFIER=false PRISMA_HIDE_UPDATE_MESSAGE=1
+# O motor de migrations do Prisma precisa do OpenSSL.
+RUN apt-get update && apt-get install -y --no-install-recommends openssl \
+  && rm -rf /var/lib/apt/lists/*
 
 FROM base AS build
 COPY package.json package-lock.json ./

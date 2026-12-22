@@ -25,6 +25,7 @@ Toda a documentação de produto vive no repositório irmão **`../rei/docs/`** 
 - Prisma 7.10 (fixado; a 8 ainda é RC): cliente gerado em `src/generated/prisma` (`npm run db:generate`), conexão via `@prisma/adapter-pg`. Migrations versionadas: `npm run db:migrate -- --name <nome>`.
 - Pacotes first-party do Nest antes de bibliotecas de terceiros (config, terminus, throttler, schedule, swagger). Índice da doc: https://docs.nestjs.com/llms.txt
 - Dinheiro sempre em **centavos (Int)**. Datas em UTC no banco; regras de horário em `America/Sao_Paulo`.
+- Todo endpoint recebe e devolve **classes DTO** (o plugin `@nestjs/swagger` gera o OpenAPI a partir delas). Depois de mudar o contrato: `npm run openapi` e commitar o `openapi.json`; no `rei`, `npm run api:types`.
 - Validação de entrada com DTOs `class-validator` (ValidationPipe global com whitelist). Erros de regra de negócio → 422 com mensagem em pt-BR; transição inválida → 409.
 - Unitários ao lado do código (`*.spec.ts`); e2e em `test/` (`*.e2e-spec.ts`).
 - LGPD: nunca logar corpo de requisição, telefone ou endereço.
