@@ -21,7 +21,7 @@ import {
 } from './codigo.js';
 import { RegraNegocioException, type ErroRegra } from './erros.js';
 import type {
-  AcompanhamentoDto,
+  PedidoAcompanhamentoDto,
   CriarPedidoDto,
   PedidoCriadoDto,
 } from './pedidos.dto.js';
@@ -257,7 +257,7 @@ export class PedidosService {
   }
 
   /** CA-14: visão do cliente pelo token do link. */
-  async acompanhar(token: string): Promise<AcompanhamentoDto> {
+  async acompanhar(token: string): Promise<PedidoAcompanhamentoDto> {
     const p = await this.prisma.pedido.findUnique({
       where: { tokenAcompanhamento: token },
       include: {

@@ -206,7 +206,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AcompanhamentoDto"
+                  "$ref": "#/components/schemas/PedidoAcompanhamentoDto"
                 }
               }
             }
@@ -218,6 +218,146 @@
         "summary": "Acompanhamento do pedido pelo link do cliente (RN-22).",
         "tags": [
           "pedidos"
+        ]
+      }
+    },
+    "/admin/pedidos": {
+      "get": {
+        "operationId": "AdminPedidosController_listar",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Status desejados (repetir o parâmetro ou separar por vírgula). Padrão: os em andamento.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "AGUARDANDO_PAGAMENTO",
+                  "RECEBIDO",
+                  "ACEITO",
+                  "EM_PREPARO",
+                  "SAIU_PARA_ENTREGA",
+                  "PRONTO_PARA_RETIRADA",
+                  "CONCLUIDO",
+                  "EXPIRADO",
+                  "RECUSADO",
+                  "CANCELADO"
+                ]
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PedidoAdminDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Fila de pedidos (padrão: os em andamento), mais antigos primeiro.",
+        "tags": [
+          "loja (admin)"
+        ]
+      }
+    },
+    "/admin/pedidos/{id}": {
+      "get": {
+        "operationId": "AdminPedidosController_detalhe",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PedidoAdminDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "loja (admin)"
+        ]
+      }
+    },
+    "/admin/pedidos/{id}/status": {
+      "post": {
+        "operationId": "AdminPedidosController_mudarStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MudarStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PedidoAdminDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": ""
+          },
+          "409": {
+            "description": "Transição inválida ou pedido alterado por outra pessoa"
+          },
+          "422": {
+            "description": "Motivo obrigatório",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroRegraDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Aceitar, recusar, avançar, confirmar pagamento (para RECEBIDO) ou cancelar.",
+        "tags": [
+          "loja (admin)"
         ]
       }
     },
@@ -486,98 +626,16 @@
       "AcompanhamentoDto": {
         "type": "object",
         "properties": {
-          "status": {
-            "enum": [
-              "AGUARDANDO_PAGAMENTO",
-              "RECEBIDO",
-              "ACEITO",
-              "EM_PREPARO",
-              "SAIU_PARA_ENTREGA",
-              "PRONTO_PARA_RETIRADA",
-              "CONCLUIDO",
-              "EXPIRADO",
-              "RECUSADO",
-              "CANCELADO"
-            ],
-            "type": "string"
-          },
-          "modalidade": {
-            "enum": [
-              "ENTREGA",
-              "RETIRADA"
-            ],
-            "type": "string"
-          },
-          "formaPagamento": {
-            "enum": [
-              "PIX_AGORA",
-              "PIX_NO_RECEBIMENTO",
-              "CARTAO_NO_RECEBIMENTO",
-              "DINHEIRO_NO_RECEBIMENTO"
-            ],
-            "type": "string"
-          },
-          "trocoParaCentavos": {
-            "type": "number",
-            "nullable": true
-          },
-          "pixPayload": {
-            "type": "string",
-            "nullable": true,
-            "description": "Só enquanto aguarda o pagamento."
-          },
-          "pagamentoExpiraEm": {
-            "type": "string",
-            "nullable": true,
-            "format": "date-time"
-          },
-          "criadoEm": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "codigo": {
-            "type": "string"
-          },
-          "itens": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ItemAcompanhamentoDto"
-            }
-          },
-          "subtotalCentavos": {
+          "id": {
             "type": "number"
           },
-          "descontoCentavos": {
-            "type": "number"
-          },
-          "taxaEntregaCentavos": {
-            "type": "number"
-          },
-          "totalCentavos": {
-            "type": "number"
-          },
-          "historico": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/EventoStatusDto"
-            }
+          "nome": {
+            "type": "string"
           }
         },
         "required": [
-          "status",
-          "modalidade",
-          "formaPagamento",
-          "trocoParaCentavos",
-          "pixPayload",
-          "pagamentoExpiraEm",
-          "criadoEm",
-          "codigo",
-          "itens",
-          "subtotalCentavos",
-          "descontoCentavos",
-          "taxaEntregaCentavos",
-          "totalCentavos",
-          "historico"
+          "id",
+          "nome"
         ]
       },
       "RegrasMontagemDto": {
@@ -1078,6 +1136,368 @@
           "status",
           "em",
           "motivo"
+        ]
+      },
+      "PedidoAcompanhamentoDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "enum": [
+              "AGUARDANDO_PAGAMENTO",
+              "RECEBIDO",
+              "ACEITO",
+              "EM_PREPARO",
+              "SAIU_PARA_ENTREGA",
+              "PRONTO_PARA_RETIRADA",
+              "CONCLUIDO",
+              "EXPIRADO",
+              "RECUSADO",
+              "CANCELADO"
+            ],
+            "type": "string"
+          },
+          "modalidade": {
+            "enum": [
+              "ENTREGA",
+              "RETIRADA"
+            ],
+            "type": "string"
+          },
+          "formaPagamento": {
+            "enum": [
+              "PIX_AGORA",
+              "PIX_NO_RECEBIMENTO",
+              "CARTAO_NO_RECEBIMENTO",
+              "DINHEIRO_NO_RECEBIMENTO"
+            ],
+            "type": "string"
+          },
+          "trocoParaCentavos": {
+            "type": "number",
+            "nullable": true
+          },
+          "pixPayload": {
+            "type": "string",
+            "nullable": true,
+            "description": "Só enquanto aguarda o pagamento."
+          },
+          "pagamentoExpiraEm": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "criadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "codigo": {
+            "type": "string"
+          },
+          "itens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemAcompanhamentoDto"
+            }
+          },
+          "subtotalCentavos": {
+            "type": "number"
+          },
+          "descontoCentavos": {
+            "type": "number"
+          },
+          "taxaEntregaCentavos": {
+            "type": "number"
+          },
+          "totalCentavos": {
+            "type": "number"
+          },
+          "historico": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventoStatusDto"
+            }
+          }
+        },
+        "required": [
+          "status",
+          "modalidade",
+          "formaPagamento",
+          "trocoParaCentavos",
+          "pixPayload",
+          "pagamentoExpiraEm",
+          "criadoEm",
+          "codigo",
+          "itens",
+          "subtotalCentavos",
+          "descontoCentavos",
+          "taxaEntregaCentavos",
+          "totalCentavos",
+          "historico"
+        ]
+      },
+      "EnderecoAdminDto": {
+        "type": "object",
+        "properties": {
+          "cep": {
+            "type": "string",
+            "nullable": true
+          },
+          "rua": {
+            "type": "string",
+            "nullable": true
+          },
+          "numero": {
+            "type": "string",
+            "nullable": true
+          },
+          "complemento": {
+            "type": "string",
+            "nullable": true
+          },
+          "bairro": {
+            "type": "string",
+            "nullable": true
+          },
+          "referencia": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "cep",
+          "rua",
+          "numero",
+          "complemento",
+          "bairro",
+          "referencia"
+        ]
+      },
+      "ClienteAdminDto": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "telefone": {
+            "type": "string",
+            "description": "E.164, para abrir o WhatsApp (RN-33)."
+          }
+        },
+        "required": [
+          "nome",
+          "telefone"
+        ]
+      },
+      "EventoStatusAdminDto": {
+        "type": "object",
+        "properties": {
+          "de": {
+            "nullable": true,
+            "enum": [
+              "AGUARDANDO_PAGAMENTO",
+              "RECEBIDO",
+              "ACEITO",
+              "EM_PREPARO",
+              "SAIU_PARA_ENTREGA",
+              "PRONTO_PARA_RETIRADA",
+              "CONCLUIDO",
+              "EXPIRADO",
+              "RECUSADO",
+              "CANCELADO"
+            ],
+            "type": "string"
+          },
+          "para": {
+            "enum": [
+              "AGUARDANDO_PAGAMENTO",
+              "RECEBIDO",
+              "ACEITO",
+              "EM_PREPARO",
+              "SAIU_PARA_ENTREGA",
+              "PRONTO_PARA_RETIRADA",
+              "CONCLUIDO",
+              "EXPIRADO",
+              "RECUSADO",
+              "CANCELADO"
+            ],
+            "type": "string"
+          },
+          "motivo": {
+            "type": "string",
+            "nullable": true
+          },
+          "em": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "autor": {
+            "type": "string",
+            "description": "\"cliente\", \"sistema\" ou o e-mail de quem mudou (RN-26)."
+          }
+        },
+        "required": [
+          "de",
+          "para",
+          "motivo",
+          "em",
+          "autor"
+        ]
+      },
+      "PedidoAdminDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "enum": [
+              "AGUARDANDO_PAGAMENTO",
+              "RECEBIDO",
+              "ACEITO",
+              "EM_PREPARO",
+              "SAIU_PARA_ENTREGA",
+              "PRONTO_PARA_RETIRADA",
+              "CONCLUIDO",
+              "EXPIRADO",
+              "RECUSADO",
+              "CANCELADO"
+            ],
+            "type": "string"
+          },
+          "proximos": {
+            "type": "array",
+            "description": "Ações possíveis agora (um botão por item no painel).",
+            "items": {
+              "type": "string",
+              "enum": [
+                "AGUARDANDO_PAGAMENTO",
+                "RECEBIDO",
+                "ACEITO",
+                "EM_PREPARO",
+                "SAIU_PARA_ENTREGA",
+                "PRONTO_PARA_RETIRADA",
+                "CONCLUIDO",
+                "EXPIRADO",
+                "RECUSADO",
+                "CANCELADO"
+              ]
+            }
+          },
+          "modalidade": {
+            "enum": [
+              "ENTREGA",
+              "RETIRADA"
+            ],
+            "type": "string"
+          },
+          "formaPagamento": {
+            "enum": [
+              "PIX_AGORA",
+              "PIX_NO_RECEBIMENTO",
+              "CARTAO_NO_RECEBIMENTO",
+              "DINHEIRO_NO_RECEBIMENTO"
+            ],
+            "type": "string"
+          },
+          "trocoParaCentavos": {
+            "type": "number",
+            "nullable": true
+          },
+          "endereco": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EnderecoAdminDto"
+              }
+            ]
+          },
+          "pagamentoExpiraEm": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "criadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string"
+          },
+          "codigo": {
+            "type": "string"
+          },
+          "cliente": {
+            "$ref": "#/components/schemas/ClienteAdminDto"
+          },
+          "itens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemAcompanhamentoDto"
+            }
+          },
+          "subtotalCentavos": {
+            "type": "number"
+          },
+          "descontoCentavos": {
+            "type": "number"
+          },
+          "taxaEntregaCentavos": {
+            "type": "number"
+          },
+          "totalCentavos": {
+            "type": "number"
+          },
+          "historico": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventoStatusAdminDto"
+            }
+          }
+        },
+        "required": [
+          "status",
+          "proximos",
+          "modalidade",
+          "formaPagamento",
+          "trocoParaCentavos",
+          "endereco",
+          "pagamentoExpiraEm",
+          "criadoEm",
+          "id",
+          "codigo",
+          "cliente",
+          "itens",
+          "subtotalCentavos",
+          "descontoCentavos",
+          "taxaEntregaCentavos",
+          "totalCentavos",
+          "historico"
+        ]
+      },
+      "MudarStatusDto": {
+        "type": "object",
+        "properties": {
+          "para": {
+            "enum": [
+              "AGUARDANDO_PAGAMENTO",
+              "RECEBIDO",
+              "ACEITO",
+              "EM_PREPARO",
+              "SAIU_PARA_ENTREGA",
+              "PRONTO_PARA_RETIRADA",
+              "CONCLUIDO",
+              "EXPIRADO",
+              "RECUSADO",
+              "CANCELADO"
+            ],
+            "type": "string"
+          },
+          "motivo": {
+            "type": "string",
+            "description": "Obrigatório para recusa e cancelamento (RN-21).",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "para"
         ]
       },
       "LoginDto": {

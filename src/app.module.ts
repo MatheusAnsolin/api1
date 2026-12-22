@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ScheduleModule } from '@nestjs/schedule';
 import { LoggerModule } from 'nestjs-pino';
 import { validateEnv, type Env } from './config/env.js';
 import { HealthController } from './health/health.controller.js';
@@ -60,6 +61,9 @@ import { PrismaModule } from './prisma/prisma.module.js';
     CepModule,
     PedidosModule,
     AuthModule,
+    // Rotinas agendadas (expiração do Pix, CA-32). Desligadas nos testes, que chamam a
+    // rotina diretamente com relógio controlado.
+    ...(process.env.NODE_ENV === 'test' ? [] : [ScheduleModule.forRoot()]),
   ],
   controllers: [HealthController],
 })

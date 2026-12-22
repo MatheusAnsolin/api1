@@ -5,7 +5,7 @@ import {
   ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
 import {
-  AcompanhamentoDto,
+  PedidoAcompanhamentoDto,
   CriarPedidoDto,
   ErroRegraDto,
   PedidoCriadoDto,
@@ -31,7 +31,7 @@ export class PedidosController {
   /** Acompanhamento do pedido pelo link do cliente (RN-22). */
   @Get('acompanhar/:token')
   @ApiNotFoundResponse({ description: 'Token inexistente' })
-  acompanhar(@Param('token') token: string): Promise<AcompanhamentoDto> {
+  acompanhar(@Param('token') token: string): Promise<PedidoAcompanhamentoDto> {
     return this.pedidos.acompanhar(token);
   }
 }

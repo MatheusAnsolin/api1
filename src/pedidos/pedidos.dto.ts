@@ -211,7 +211,7 @@ export class EventoStatusDto {
 }
 
 /** Visão do cliente (CA-14). Sem telefone nem endereço: quem tem o link não vê dados pessoais. */
-export class AcompanhamentoDto {
+export class PedidoAcompanhamentoDto {
   codigo!: string;
   @ApiProperty({ enum: STATUS_PEDIDO })
   status!: StatusPedidoDto;

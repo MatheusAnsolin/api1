@@ -13,9 +13,27 @@ import { AppModule } from './app.module.js';
 import { buildOpenApi } from './app.setup.js';
 
 const destino = resolve(import.meta.dirname, '..', 'openapi.json');
-const app = await NestFactory.create(AppModule, { logger: false });
+// Captura avisos do gerador: um DTO com nome repetido faz um schema sobrescrever o outro
+// em silêncio (aconteceu com AcompanhamentoDto). Isso deve quebrar o build, não só avisar.
+const avisos: string[] = [];
+const nada = () => undefined;
+const app = await NestFactory.create(AppModule, {
+  logger: {
+    log: nada,
+    error: nada,
+    debug: nada,
+    verbose: nada,
+    warn: (m: unknown) => avisos.push(String(m)),
+  },
+});
 const conteudo = JSON.stringify(buildOpenApi(app), null, 2) + '\n';
 await app.close();
+
+const duplicados = avisos.filter((m) => m.includes('Duplicate DTO'));
+if (duplicados.length > 0) {
+  console.error(`Contrato inválido:\n${duplicados.join('\n')}`);
+  process.exit(1);
+}
 
 if (process.argv.includes('--check')) {
   const atual = readFileSync(destino, 'utf8').replace(/\r\n/g, '\n');
