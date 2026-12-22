@@ -31,6 +31,9 @@ services:
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
       LOG_LEVEL: info
       SEED_ON_START: ${SEED_ON_START:-true}
+      # Admin criado no seed. Padrão só para uso local; a demo gera uma senha aleatória.
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@rei.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-acai-dev-123}
     ports:
       - "3000:3000"
     depends_on:

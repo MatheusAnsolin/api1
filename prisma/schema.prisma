@@ -1,13 +1,275 @@
 // Schema da API do Rei do Açaí. Regras de negócio: rei/docs/produto/regras-de-negocio.md
-// Valores monetários sempre em centavos (Int).
+// Convenções: dinheiro em centavos (Int); horários do dia em minutos desde 00:00 (America/Sao_Paulo);
+// instantes em UTC (timestamptz). Tabelas e colunas em snake_case no banco.
 
 generator client {
-  provider               = "prisma-client"
-  output                 = "../src/generated/prisma"
-  moduleFormat           = "esm"
-  importFileExtension    = "js"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+// ───────────────────────────── Cardápio ─────────────────────────────
+
+model Categoria {
+  id       Int       @id @default(autoincrement())
+  nome     String    @unique
+  ordem    Int       @default(0)
+  ativo    Boolean   @default(true)
+  produtos Produto[]
+
+  @@map("categorias")
+}
+
+/// Produto principal (copo, barca, sorvete). `ativo = false` = esgotado/pausado (RN-08).
+model Produto {
+  id                    Int          @id @default(autoincrement())
+  categoriaId           Int          @map("categoria_id")
+  categoria             Categoria    @relation(fields: [categoriaId], references: [id], onDelete: Restrict)
+  nome                  String       @unique
+  descricao             String?
+  precoCentavos         Int          @map("preco_centavos")
+  /// RN-02/RN-04: máximo de acompanhamentos (extras só contam se a loja configurar).
+  limiteAcompanhamentos Int          @map("limite_acompanhamentos")
+  imagemUrl             String?      @map("imagem_url")
+  ordem                 Int          @default(0)
+  ativo                 Boolean      @default(true)
+  criadoEm              DateTime     @default(now()) @map("criado_em") @db.Timestamptz
+  atualizadoEm          DateTime     @updatedAt @map("atualizado_em") @db.Timestamptz
+  itens                 ItemPedido[]
+
+  @@index([categoriaId])
+  @@map("produtos")
+}
+
+enum TipoAdicional {
+  CALDA
+  EXTRA
+  ACOMPANHAMENTO
+}
+
+/// Calda (grátis, no máx. 1), extra (pago) ou acompanhamento (grátis). RN-03, RN-05, RN-06.
+model Adicional {
+  id            Int           @id @default(autoincrement())
+  tipo          TipoAdicional
+  nome          String
+  precoCentavos Int           @default(0) @map("preco_centavos")
+  imagemUrl     String?       @map("imagem_url")
+  ordem         Int           @default(0)
+  ativo         Boolean       @default(true)
+  criadoEm      DateTime      @default(now()) @map("criado_em") @db.Timestamptz
+  atualizadoEm  DateTime      @updatedAt @map("atualizado_em") @db.Timestamptz
+
+  @@unique([tipo, nome])
+  @@map("adicionais")
+}
+
+// ───────────────────────────── Operação da loja (ADR 0006) ─────────────────────────────
+
+/// Linha única (id = 1) com as configurações operacionais editáveis no painel.
+model ConfiguracaoLoja {
+  id                          Int      @id @default(1)
+  nomeLoja                    String   @default("Rei do Açaí") @map("nome_loja")
+  /// RN-15: "fechar agora" sobrepõe o horário.
+  fechadaManualmente          Boolean  @default(false) @map("fechada_manualmente")
+  pedidoMinimoEntregaCentavos Int      @default(0) @map("pedido_minimo_entrega_centavos")
+  /// RN-25
+  prazoPixMinutos             Int      @default(20) @map("prazo_pix_minutos")
+  /// RN-36: desconto do "Pix agora" em pontos-base (500 = 5,00%).
+  descontoPixBasisPoints      Int      @default(0) @map("desconto_pix_basis_points")
+  /// RN-04
+  extrasContamNoLimite        Boolean  @default(false) @map("extras_contam_no_limite")
+  /// RN-05
+  maxRepeticaoPorAdicional    Int      @default(2) @map("max_repeticao_por_adicional")
+  maxExtrasPorItem            Int      @default(6) @map("max_extras_por_item")
+  /// RN-34: dados do recebedor Pix (BR Code).
+  pixChave                    String?  @map("pix_chave")
+  pixNomeRecebedor            String?  @map("pix_nome_recebedor")
+  pixCidadeRecebedor          String?  @map("pix_cidade_recebedor")
+  /// Cidade/UF atendidas na entrega (ADR 0010). Nulas = não valida a cidade do CEP.
+  cidadeEntrega               String?  @map("cidade_entrega")
+  ufEntrega                   String?  @map("uf_entrega")
+  atualizadoEm                DateTime @updatedAt @map("atualizado_em") @db.Timestamptz
+
+  @@map("configuracao_loja")
+}
+
+/// RN-15: faixas de funcionamento por dia da semana (0 = domingo). Minutos desde 00:00; fim > início.
+model HorarioFuncionamento {
+  id        Int @id @default(autoincrement())
+  diaSemana Int @map("dia_semana")
+  inicioMin Int @map("inicio_min")
+  fimMin    Int @map("fim_min")
+
+  @@index([diaSemana])
+  @@map("horarios_funcionamento")
+}
+
+/// RN-14/RN-19: bairros atendidos, com taxa e sinônimos para casar com o ViaCEP.
+model Bairro {
+  id           Int      @id @default(autoincrement())
+  nome         String   @unique
+  taxaCentavos Int      @map("taxa_centavos")
+  sinonimos    String[] @default([])
+  ativo        Boolean  @default(true)
+  pedidos      Pedido[]
+
+  @@map("bairros")
+}
+
+enum Modalidade {
+  ENTREGA
+  RETIRADA
+}
+
+enum FormaPagamento {
+  /// QR Pix no checkout (antecipado).
+  PIX_AGORA
+  PIX_NO_RECEBIMENTO
+  CARTAO_NO_RECEBIMENTO
+  DINHEIRO_NO_RECEBIMENTO
+}
+
+/// RN-32: quais formas de pagamento valem para cada modalidade.
+model FormaPagamentoModalidade {
+  modalidade Modalidade
+  forma      FormaPagamento
+  ativa      Boolean        @default(true)
+
+  @@id([modalidade, forma])
+  @@map("formas_pagamento_modalidade")
+}
+
+// ───────────────────────────── Pedidos ─────────────────────────────
+
+/// RN-20
+enum StatusPedido {
+  AGUARDANDO_PAGAMENTO
+  RECEBIDO
+  ACEITO
+  EM_PREPARO
+  SAIU_PARA_ENTREGA
+  PRONTO_PARA_RETIRADA
+  CONCLUIDO
+  EXPIRADO
+  RECUSADO
+  CANCELADO
+}
+
+model Pedido {
+  id                  String         @id @default(uuid(7)) @db.Uuid
+  /// Código curto legível (RA-1234), único por dia local (`dia`).
+  codigo              String
+  dia                 DateTime       @db.Date
+  /// RN-22: token aleatório do link de acompanhamento.
+  tokenAcompanhamento String         @unique @map("token_acompanhamento")
+  status              StatusPedido
+  modalidade          Modalidade
+  formaPagamento      FormaPagamento @map("forma_pagamento")
+  /// RN-35
+  trocoParaCentavos   Int?           @map("troco_para_centavos")
+
+  clienteNome     String @map("cliente_nome")
+  /// RN-31: E.164 (+55...)
+  clienteTelefone String @map("cliente_telefone")
+
+  // Endereço (só entrega), congelado no pedido.
+  bairroId            Int?    @map("bairro_id")
+  bairro              Bairro? @relation(fields: [bairroId], references: [id], onDelete: SetNull)
+  enderecoCep         String? @map("endereco_cep")
+  enderecoRua         String? @map("endereco_rua")
+  enderecoNumero      String? @map("endereco_numero")
+  enderecoComplemento String? @map("endereco_complemento")
+  enderecoBairro      String? @map("endereco_bairro")
+  enderecoReferencia  String? @map("endereco_referencia")
+
+  // Valores congelados (RN-10, RN-11, RN-13, RN-36).
+  subtotalCentavos    Int @map("subtotal_centavos")
+  descontoCentavos    Int @default(0) @map("desconto_centavos")
+  taxaEntregaCentavos Int @default(0) @map("taxa_entrega_centavos")
+  totalCentavos       Int @map("total_centavos")
+
+  /// RN-34: payload BR Code ("copia e cola") quando PIX_AGORA.
+  pixPayload        String?   @map("pix_payload")
+  /// RN-25: limite para confirmar o Pix.
+  pagamentoExpiraEm DateTime? @map("pagamento_expira_em") @db.Timestamptz
+
+  criadoEm     DateTime @default(now()) @map("criado_em") @db.Timestamptz
+  atualizadoEm DateTime @updatedAt @map("atualizado_em") @db.Timestamptz
+
+  itens     ItemPedido[]
+  historico HistoricoStatus[]
+
+  @@unique([dia, codigo])
+  @@index([status, criadoEm])
+  @@index([clienteTelefone])
+  @@map("pedidos")
+}
+
+/// Produto montado, com nome e preços congelados (RN-11).
+model ItemPedido {
+  id                    Int             @id @default(autoincrement())
+  pedidoId              String          @map("pedido_id") @db.Uuid
+  pedido                Pedido          @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  produtoId             Int?            @map("produto_id")
+  produto               Produto?        @relation(fields: [produtoId], references: [id], onDelete: SetNull)
+  produtoNome           String          @map("produto_nome")
+  precoBaseCentavos     Int             @map("preco_base_centavos")
+  quantidade            Int
+  /// (preço base + extras) de UMA unidade.
+  precoUnitarioCentavos Int             @map("preco_unitario_centavos")
+  /// precoUnitario × quantidade (RN-07).
+  subtotalCentavos      Int             @map("subtotal_centavos")
+  observacao            String?
+  adicionais            ItemAdicional[]
+
+  @@index([pedidoId])
+  @@map("itens_pedido")
+}
+
+model ItemAdicional {
+  id            Int           @id @default(autoincrement())
+  itemId        Int           @map("item_id")
+  item          ItemPedido    @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  adicionalId   Int?          @map("adicional_id")
+  tipo          TipoAdicional
+  nome          String
+  precoCentavos Int           @map("preco_centavos")
+  quantidade    Int
+
+  @@index([itemId])
+  @@map("itens_adicionais")
+}
+
+/// RN-26: toda mudança de status, com autor e horário.
+model HistoricoStatus {
+  id       Int           @id @default(autoincrement())
+  pedidoId String        @map("pedido_id") @db.Uuid
+  pedido   Pedido        @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  de       StatusPedido?
+  para     StatusPedido
+  motivo   String?
+  /// "cliente", "sistema" ou o e-mail do usuário da loja.
+  autor    String
+  criadoEm DateTime      @default(now()) @map("criado_em") @db.Timestamptz
+
+  @@index([pedidoId, criadoEm])
+  @@map("historico_status")
+}
+
+// ───────────────────────────── Acesso ─────────────────────────────
+
+/// RN-40: usuários da loja (papel único: admin).
+model Usuario {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  nome      String
+  senhaHash String   @map("senha_hash")
+  criadoEm  DateTime @default(now()) @map("criado_em") @db.Timestamptz
+
+  @@map("usuarios")
 }
