@@ -5,6 +5,7 @@ import { LoggerModule } from 'nestjs-pino';
 import { validateEnv, type Env } from './config/env.js';
 import { HealthController } from './health/health.controller.js';
 import { CardapioModule } from './cardapio/cardapio.module.js';
+import { CepModule } from './cep/cep.module.js';
 import { CommonModule } from './common/common.module.js';
 import { LojaModule } from './loja/loja.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
@@ -54,6 +55,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     CommonModule,
     LojaModule,
     CardapioModule,
+    CepModule,
   ],
   controllers: [HealthController],
 })

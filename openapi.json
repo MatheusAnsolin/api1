@@ -88,6 +88,62 @@
           "cardápio"
         ]
       }
+    },
+    "/cep/{cep}": {
+      "get": {
+        "operationId": "CepController_consultar",
+        "parameters": [
+          {
+            "name": "cep",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsultaCepDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Endereço do CEP e o bairro atendido correspondente (ADR 0010).",
+        "tags": [
+          "entrega"
+        ]
+      }
+    },
+    "/bairros": {
+      "get": {
+        "operationId": "CepController_bairros",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BairroPublicoDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Bairros atendidos e taxas (para a escolha manual no checkout).",
+        "tags": [
+          "entrega"
+        ]
+      }
     }
   },
   "info": {
@@ -343,6 +399,95 @@
           "extras",
           "acompanhamentos",
           "regras"
+        ]
+      },
+      "BairroAtendidoDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "taxaCentavos": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "taxaCentavos"
+        ]
+      },
+      "ConsultaCepDto": {
+        "type": "object",
+        "properties": {
+          "rua": {
+            "type": "string",
+            "nullable": true
+          },
+          "bairro": {
+            "type": "string",
+            "nullable": true
+          },
+          "cidade": {
+            "type": "string",
+            "nullable": true
+          },
+          "uf": {
+            "type": "string",
+            "nullable": true
+          },
+          "bairroAtendido": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BairroAtendidoDto"
+              }
+            ]
+          },
+          "encontrado": {
+            "type": "boolean",
+            "description": "false quando o CEP não existe ou o ViaCEP não respondeu: o cliente escolhe o bairro na lista."
+          },
+          "cep": {
+            "type": "string"
+          },
+          "cidadeAtendida": {
+            "type": "boolean",
+            "description": "false quando a loja configurou cidade/UF de entrega e o CEP é de outra cidade."
+          }
+        },
+        "required": [
+          "rua",
+          "bairro",
+          "cidade",
+          "uf",
+          "bairroAtendido",
+          "encontrado",
+          "cep",
+          "cidadeAtendida"
+        ]
+      },
+      "BairroPublicoDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "taxaCentavos": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "taxaCentavos"
         ]
       }
     }
