@@ -89,6 +89,596 @@
         ]
       }
     },
+    "/admin/categorias": {
+      "get": {
+        "operationId": "AdminCategoriasController_listar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CategoriaAdminDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Todas as categorias, inclusive as inativas, na ordem de exibição.",
+        "tags": [
+          "loja (admin) · cardápio"
+        ]
+      },
+      "post": {
+        "operationId": "AdminCategoriasController_criar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SalvarCategoriaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriaAdminDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Nome repetido"
+          }
+        },
+        "tags": [
+          "loja (admin) · cardápio"
+        ]
+      }
+    },
+    "/admin/categorias/ordem": {
+      "put": {
+        "operationId": "AdminCategoriasController_ordenar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovaOrdemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CategoriaAdminDto"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroRegraDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "loja (admin) · cardápio"
+        ]
+      }
+    },
+    "/admin/categorias/{id}": {
+      "patch": {
+        "operationId": "AdminCategoriasController_atualizar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AtualizarCategoriaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriaAdminDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": ""
+          },
+          "409": {
+            "description": "Nome repetido"
+          }
+        },
+        "tags": [
+          "loja (admin) · cardápio"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminCategoriasController_excluir",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": ""
+          },
+          "409": {
+            "description": "A categoria tem produtos"
+          }
+        },
+        "summary": "Só categoria vazia.",
+        "tags": [
+          "loja (admin) · cardápio"
+        ]
+      }
+    },
+    "/admin/produtos": {
+      "get": {
+        "operationId": "AdminProdutosController_listar",
+        "parameters": [
+          {
+            "name": "categoriaId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProdutoAdminDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Todos os produtos (inclusive inativos), por categoria e ordem.",
+        "tags": [
+          "loja (admin) · cardápio"
+        ]
+      },
+      "post": {
+        "operationId": "AdminProdutosController_criar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SalvarProdutoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProdutoAdminDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Nome repetido"
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroRegraDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "loja (admin) · cardápio"
+        ]
+      }
+    },
+    "/admin/produtos/ordem": {
+      "put": {
+        "operationId": "AdminProdutosController_ordenar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovaOrdemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProdutoAdminDto"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroRegraDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Nova ordem dos produtos de uma categoria (todos eles).",
+        "tags": [
+          "loja (admin) · cardápio"
+        ]
+      }
+    },
+    "/admin/produtos/{id}": {
+      "patch": {
+        "operationId": "AdminProdutosController_atualizar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AtualizarProdutoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProdutoAdminDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": ""
+          },
+          "409": {
+            "description": "Nome repetido"
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroRegraDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Atualização parcial. Mudar o preço não altera pedidos já feitos (RN-11).",
+        "tags": [
+          "loja (admin) · cardápio"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminProdutosController_excluir",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": ""
+          },
+          "409": {
+            "description": "Já foi vendido"
+          }
+        },
+        "summary": "Só produto nunca vendido; os demais se desativam.",
+        "tags": [
+          "loja (admin) · cardápio"
+        ]
+      }
+    },
+    "/admin/adicionais": {
+      "get": {
+        "operationId": "AdminAdicionaisController_listar",
+        "parameters": [
+          {
+            "name": "tipo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CALDA",
+                "EXTRA",
+                "ACOMPANHAMENTO"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdicionalAdminDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Caldas, extras e acompanhamentos (inclusive inativos), por tipo e ordem.",
+        "tags": [
+          "loja (admin) · cardápio"
+        ]
+      },
+      "post": {
+        "operationId": "AdminAdicionaisController_criar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SalvarAdicionalDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdicionalAdminDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Nome repetido no mesmo tipo"
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroRegraDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "loja (admin) · cardápio"
+        ]
+      }
+    },
+    "/admin/adicionais/ordem": {
+      "put": {
+        "operationId": "AdminAdicionaisController_ordenar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovaOrdemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdicionalAdminDto"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroRegraDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Nova ordem dos itens de um tipo (todos eles).",
+        "tags": [
+          "loja (admin) · cardápio"
+        ]
+      }
+    },
+    "/admin/adicionais/{id}": {
+      "patch": {
+        "operationId": "AdminAdicionaisController_atualizar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AtualizarAdicionalDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdicionalAdminDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": ""
+          },
+          "409": {
+            "description": "Nome repetido no mesmo tipo"
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroRegraDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "loja (admin) · cardápio"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminAdicionaisController_excluir",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": ""
+          },
+          "409": {
+            "description": "Já foi vendido"
+          }
+        },
+        "tags": [
+          "loja (admin) · cardápio"
+        ]
+      }
+    },
     "/cep/{cep}": {
       "get": {
         "operationId": "CepController_consultar",
@@ -697,6 +1287,358 @@
           "regras"
         ]
       },
+      "CategoriaAdminDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "ordem": {
+            "type": "number"
+          },
+          "ativo": {
+            "type": "boolean"
+          },
+          "totalProdutos": {
+            "type": "number",
+            "description": "Produtos na categoria, ativos ou não (só a categoria vazia pode ser excluída)."
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "ordem",
+          "ativo",
+          "totalProdutos"
+        ]
+      },
+      "SalvarCategoriaDto": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "ativo": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "nome"
+        ]
+      },
+      "NovaOrdemDto": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "description": "Todos os itens do grupo, na nova ordem de exibição (RN-17).",
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "ErroCampoDto": {
+        "type": "object",
+        "properties": {
+          "campo": {
+            "type": "string",
+            "description": "Caminho do campo, ex.: `cliente.telefone`, `itens[0].adicionais`."
+          },
+          "mensagem": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "campo",
+          "mensagem"
+        ]
+      },
+      "ErroRegraDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number"
+          },
+          "error": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string",
+            "description": "Primeira mensagem, pronta para exibir."
+          },
+          "erros": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ErroCampoDto"
+            }
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message",
+          "erros"
+        ]
+      },
+      "AtualizarCategoriaDto": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "ativo": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ProdutoAdminDto": {
+        "type": "object",
+        "properties": {
+          "descricao": {
+            "type": "string",
+            "nullable": true
+          },
+          "imagemUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "id": {
+            "type": "number"
+          },
+          "categoriaId": {
+            "type": "number"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "precoCentavos": {
+            "type": "number"
+          },
+          "limiteAcompanhamentos": {
+            "type": "number"
+          },
+          "ordem": {
+            "type": "number"
+          },
+          "ativo": {
+            "type": "boolean"
+          },
+          "vendido": {
+            "type": "boolean",
+            "description": "Já apareceu em algum pedido: não pode ser excluído, só desativado."
+          }
+        },
+        "required": [
+          "descricao",
+          "imagemUrl",
+          "id",
+          "categoriaId",
+          "nome",
+          "precoCentavos",
+          "limiteAcompanhamentos",
+          "ordem",
+          "ativo",
+          "vendido"
+        ]
+      },
+      "SalvarProdutoDto": {
+        "type": "object",
+        "properties": {
+          "descricao": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300
+          },
+          "imagemUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "`null` = sem foto (placeholder no web). Só a galeria fixa na v1 (ADR 0012).",
+            "example": "/img/acai.png"
+          },
+          "categoriaId": {
+            "type": "number"
+          },
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "precoCentavos": {
+            "type": "number",
+            "description": "Centavos, inteiro ≥ 0.",
+            "minimum": 0
+          },
+          "limiteAcompanhamentos": {
+            "type": "number",
+            "description": "RN-02: máximo de acompanhamentos grátis.",
+            "minimum": 0
+          },
+          "ativo": {
+            "type": "boolean",
+            "description": "`false` = esgotado/pausado: some do cardápio do cliente (RN-08)."
+          }
+        },
+        "required": [
+          "categoriaId",
+          "nome",
+          "precoCentavos",
+          "limiteAcompanhamentos"
+        ]
+      },
+      "AtualizarProdutoDto": {
+        "type": "object",
+        "properties": {
+          "descricao": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300
+          },
+          "imagemUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "`null` = sem foto (placeholder no web). Só a galeria fixa na v1 (ADR 0012).",
+            "example": "/img/acai.png"
+          },
+          "categoriaId": {
+            "type": "number"
+          },
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "precoCentavos": {
+            "type": "number",
+            "description": "Centavos, inteiro ≥ 0.",
+            "minimum": 0
+          },
+          "limiteAcompanhamentos": {
+            "type": "number",
+            "description": "RN-02: máximo de acompanhamentos grátis.",
+            "minimum": 0
+          },
+          "ativo": {
+            "type": "boolean",
+            "description": "`false` = esgotado/pausado: some do cardápio do cliente (RN-08)."
+          }
+        }
+      },
+      "AdicionalAdminDto": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "enum": [
+              "CALDA",
+              "EXTRA",
+              "ACOMPANHAMENTO"
+            ],
+            "type": "string"
+          },
+          "imagemUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "id": {
+            "type": "number"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "precoCentavos": {
+            "type": "number"
+          },
+          "ordem": {
+            "type": "number"
+          },
+          "ativo": {
+            "type": "boolean"
+          },
+          "vendido": {
+            "type": "boolean",
+            "description": "Já apareceu em algum pedido: não pode ser excluído, só desativado."
+          }
+        },
+        "required": [
+          "tipo",
+          "imagemUrl",
+          "id",
+          "nome",
+          "precoCentavos",
+          "ordem",
+          "ativo",
+          "vendido"
+        ]
+      },
+      "SalvarAdicionalDto": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "enum": [
+              "CALDA",
+              "EXTRA",
+              "ACOMPANHAMENTO"
+            ],
+            "type": "string"
+          },
+          "imagemUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "/img/morango.png"
+          },
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "precoCentavos": {
+            "type": "number",
+            "description": "Só extra tem preço; calda e acompanhamento são grátis (RN-06). Padrão: 0.",
+            "minimum": 0
+          },
+          "ativo": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "tipo",
+          "nome"
+        ]
+      },
+      "AtualizarAdicionalDto": {
+        "type": "object",
+        "properties": {
+          "imagemUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "/img/morango.png"
+          },
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "precoCentavos": {
+            "type": "number",
+            "description": "Só extra tem preço; calda e acompanhamento são grátis (RN-06). Padrão: 0.",
+            "minimum": 0
+          },
+          "ativo": {
+            "type": "boolean"
+          }
+        }
+      },
       "BairroAtendidoDto": {
         "type": "object",
         "properties": {
@@ -996,49 +1938,6 @@
           "descontoCentavos",
           "taxaEntregaCentavos",
           "totalCentavos"
-        ]
-      },
-      "ErroCampoDto": {
-        "type": "object",
-        "properties": {
-          "campo": {
-            "type": "string",
-            "description": "Caminho do campo, ex.: `cliente.telefone`, `itens[0].adicionais`."
-          },
-          "mensagem": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "campo",
-          "mensagem"
-        ]
-      },
-      "ErroRegraDto": {
-        "type": "object",
-        "properties": {
-          "statusCode": {
-            "type": "number"
-          },
-          "error": {
-            "type": "string"
-          },
-          "message": {
-            "type": "string",
-            "description": "Primeira mensagem, pronta para exibir."
-          },
-          "erros": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ErroCampoDto"
-            }
-          }
-        },
-        "required": [
-          "statusCode",
-          "error",
-          "message",
-          "erros"
         ]
       },
       "AdicionalAcompanhamentoDto": {
